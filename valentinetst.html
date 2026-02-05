@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Pour toi ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: #fff;
+    overflow: hidden;
+  }
+  .card {
+    position: relative;
+    z-index: 2;
+    background: rgba(255,255,255,0.15);
+    padding: 20px;
+    border-radius: 20px;
+    max-width: 420px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    backdrop-filter: blur(6px);
+  }
+  input {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    font-size: 1em;
+    text-align: center;
+  }
+  button {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 25px;
+    font-size: 1em;
+    cursor: pointer;
+    transition: transform 0.15s;
+    margin: 5px;
+  }
+  button:hover { transform: scale(1.05); }
+  .yes { background-color: #ff4d6d; color: white; }
+  .no { background-color: #fff; color: #ff4d6d; position: relative; }
+  .hidden { display: none; }
+
+  .images {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .images img {
+    width: 28%;
+    max-width: 100px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  /* Overlay sombre */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 998;
+    flex-direction: column;
+  }
+  .overlay.active {
+    display: flex;
+  }
+
+  /* Image zoomée */
+  .overlay img {
+    max-width: 80vw;
+    max-height: 80vh;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+    transform: scale(0.7);
+    animation: zoomIn 0.35s ease forwards;
+    position: relative;
+    z-index: 2;
+  }
+
+  @keyframes zoomIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .close-text {
+    margin-top: 15px;
+    font-size: 0.9em;
+    opacity: 0.8;
+  }
+
+  .letter {
+    margin-top: 15px;
+    font-size: 0.95em;
+    text-align: left;
+    white-space: pre-line;
+    background: rgba(0,0,0,0.2);
+    padding: 15px;
+    border-radius: 15px;
+  }
+
+  /* Pluie de cœurs */
+  .hearts {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .heart {
+    position: absolute;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-10vh); opacity: 0; }
+    10% { opacity: 1; }
+    100% { transform: translateY(110vh); opacity: 0; }
+  }
+
+  /* Vibration */
+  @keyframes shake {
+    0% { transform: translateX(0); }
+    20% { transform: translateX(-3px); }
+    40% { transform: translateX(3px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(3px); }
+    100% { transform: translateX(0); }
+  }
+  .shake { animation: shake 0.4s; }
+
+  /* Explosion de cœurs */
+  .burst-heart {
+    position: fixed;
+    font-size: 20px;
+    pointer-events: none;
+    animation: burst 1s forwards;
+  }
+  @keyframes burst {
+    0% { transform: scale(1) translate(0,0); opacity: 1; }
+    100% { transform: scale(0.5) translate(var(--x), var(--y)); opacity: 0; }
+  }
+
+  /* Sparkles */
+  .sparkle {
+    position: absolute;
+    font-size: 18px;
+    animation: sparkle 1s forwards;
+    pointer-events: none;
+  }
+  @keyframes sparkle {
+    0% { transform: scale(0.5); opacity: 1; }
+    100% { transform: scale(1.5) translate(var(--x), var(--y)); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts" id="hearts"></div>
+
+<!-- Overlay zoom -->
+<div class="overlay" id="overlay">
+  <img id="overlayImg" src="" alt="Zoom">
+  <div class="close-text">Clique pour fermer ✨</div>
+</div>
+
+<div class="card">
+
+  <!-- Page 1 : Code -->
+  <div id="page1">
+    <h2>🔒 Entre le code secret</h2>
+    <input type="password" id="codeInput" placeholder="Code secret">
+    <br><br>
+    <button class="yes" onclick="checkCode()">Entrer 💖</button>
+    <p id="error" style="color:#ffdede;"></p>
+  </div>
+
+  <!-- Page 2 : Question -->
+  <div id="page2" class="hidden">
+    <h1>내 발렌타인이 되어줄래? cycy 💖</h1>
+
+    <div style="margin-top:20px; position: relative; height: 120px;">
+      <button class="yes" id="yesBtn" onclick="sayYes()">Oui 😍</button>
+      <button class="no" id="noBtn" onclick="moveNo()">Non 😅</button>
+    </div>
+  </div>
+
+  <!-- Page 3 : Résultat + images -->
+  <div id="page3" class="hidden">
+    <h2>YAY I LOVE U SO MUCH BABYYYYYYY 💖</h2>
+
+    <div class="images">
+      <img src="image1.jpg" alt="Souvenir 1">
+      <img src="image2.jpg" alt="Souvenir 2">
+      <img src="image3.jpg" alt="Souvenir 3">
+    </div>
+
+    <br>
+    <button class="yes" onclick="goToLetter()">Lire ma lettre 💌</button>
+  </div>
+
+  <!-- Page 4 : Lettre + image4 -->
+  <div id="page4" class="hidden">
+    <h2>Pour toi 💖</h2>
+
+    <div class="images">
+      <img src="image4.jpg" alt="Souvenir spécial">
+    </div>
+
+    <div class="letter">
+Ça fait maintenant un an et trois mois que nos chemins se sont trouvés,
+Et chaque jour à tes côtés ressemble à un cadeau.
+Je n’ai jamais su m’ouvrir et m’épanouir comme je le fais avec toi,
+Parce que ton amour me rassure et me rend plus fort.
+Avec toi, j’ai appris ce que veut dire aimer vraiment.
+On a traversé des doutes, des silences et des tempêtes,
+Mais on a toujours choisi de se retrouver.
+Même la distance n’a jamais réussi à nous séparer.
+Elle n’a fait que prouver à quel point tu comptes pour moi.
+Tes sourires sont mon refuge, tes bras sont ma maison.
+    </div>
+  </div>
+
+</div>
+
+<audio id="music" src="music.mp3"></audio>
+<!-- Son pop simple généré via JS (pas besoin de fichier) -->
+
+<script>
+  // Pluie de cœurs
+  const heartsContainer = document.getElementById("hearts");
+  function createHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerText = "💖";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+    heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+    heartsContainer.appendChild(heart);
+    setTimeout(() => heart.remove(), 8000);
+  }
+  setInterval(createHeart, 250);
+
+  function checkCode() {
+    const code = document.getElementById("codeInput").value;
+    if (code === "191307") {
+      document.getElementById("page1").classList.add("hidden");
+      document.getElementById("page2").classList.remove("hidden");
+    } else {
+      document.getElementById("error").innerText = "Code incorrect 😅";
+    }
+  }
+
+  const noBtn = document.getElementById("noBtn");
+  const noTexts = [
+    "t’as trop cru mdr",
+    "LOL",
+    "awa",
+    "dis oui frr",
+    "vas-y retente mdr",
+    "oe nn clique oui"
+  ];
+  let noIndex = 0;
+
+  function moveNo() {
+    const x = Math.random() * 200 - 100;
+    const y = Math.random() * 80 - 40;
+    noBtn.style.transform = `translate(${x}px, ${y}px)`;
+    noIndex = (noIndex + 1) % noTexts.length;
+    noBtn.innerText = noTexts[noIndex];
+  }
+
+  function burstHearts() {
+    for (let i = 0; i < 20; i++) {
+      const h = document.createElement("div");
+      h.className = "burst-heart";
+      h.innerText = "💖";
+      h.style.left = "50%";
+      h.style.top = "50%";
+      const x = (Math.random() * 400 - 200) + "px";
+      const y = (Math.random() * 400 - 200) + "px";
+      h.style.setProperty("--x", x);
+      h.style.setProperty("--y", y);
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 1000);
+    }
+  }
+
+  function sayYes() {
+    const yesBtn = document.getElementById("yesBtn");
+    yesBtn.classList.add("shake");
+    setTimeout(() => yesBtn.classList.remove("shake"), 400);
+
+    burstHearts();
+
+    document.getElementById("page2").classList.add("hidden");
+    document.getElementById("page3").classList.remove("hidden");
+    document.getElementById("music").play();
+  }
+
+  function goToLetter() {
+    document.getElementById("page3").classList.add("hidden");
+    document.getElementById("page4").classList.remove("hidden");
+  }
+
+  // Son pop (Web Audio)
+  function playPop() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 600;
+    gain.gain.value = 0.2;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    setTimeout(() => { osc.stop(); ctx.close(); }, 120);
+  }
+
+  // Sparkles
+  function sparkleBurst(x, y) {
+    for (let i = 0; i < 12; i++) {
+      const s = document.createElement("div");
+      s.className = "sparkle";
+      s.innerText = "✨";
+      s.style.left = x + "px";
+      s.style.top = y + "px";
+      const dx = (Math.random() * 200 - 100) + "px";
+      const dy = (Math.random() * 200 - 100) + "px";
+      s.style.setProperty("--x", dx);
+      s.style.setProperty("--y", dy);
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 1000);
+    }
+  }
+
+  // Zoom avec overlay + pop + sparkles
+  const overlay = document.getElementById("overlay");
+  const overlayImg = document.getElementById("overlayImg");
+
+  document.addEventListener("click", function(e) {
+    if (e.target.tagName === "IMG" && e.target.parentElement.classList.contains("images")) {
+      playPop();
+      overlayImg.src = e.target.src;
+      overlay.classList.add("active");
+      sparkleBurst(window.innerWidth / 2, window.innerHeight / 2);
+    }
+  });
+
+  overlay.addEventListener("click", function() {
+    overlay.classList.remove("active");
+  });
+</script>
+
+</body>
+</html>
